@@ -6,8 +6,6 @@ type CalendarPageProps = {
     apiUrl?: string;
     username?: string;
     eventSlug?: string;
-    accessToken?: string;
-    refreshUrl?: string;
   };
 };
 
@@ -33,8 +31,6 @@ export default function CalendarPage({ searchParams }: CalendarPageProps) {
     apiUrl: searchParams.apiUrl ?? "",
     username: searchParams.username ?? "",
     eventSlug: searchParams.eventSlug ?? "",
-    accessToken: searchParams.accessToken,
-    refreshUrl: searchParams.refreshUrl,
   };
 
   return (

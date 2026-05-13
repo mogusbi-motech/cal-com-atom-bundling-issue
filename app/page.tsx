@@ -27,16 +27,6 @@ export default function Home() {
           <input name="eventSlug" required />
         </label>
 
-        <label>
-          Access token
-          <input name="accessToken" />
-        </label>
-
-        <label>
-          Refresh URL
-          <input name="refreshUrl" />
-        </label>
-
         <div className="actions">
           <button type="submit">Load calendar page</button>
         </div>
