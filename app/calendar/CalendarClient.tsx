@@ -1,9 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { Booker, CalProvider } from "@calcom/atoms";
 
 import type { CalendarConfig } from "../actions";
+
+const CalendarModal = dynamic(
+  () => import("./CalendarModal").then((mod) => mod.CalendarModal),
+  {
+    ssr: false,
+  }
+);
 
 type CalendarClientProps = {
   config: CalendarConfig;
@@ -29,33 +36,7 @@ export function CalendarClient({ config }: CalendarClientProps) {
       </div>
 
       {open ? (
-        <div className="modalBackdrop" role="presentation">
-          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="calendar-title">
-            <div className="modalHeader">
-              <h2 id="calendar-title">Calendar</h2>
-              <button type="button" className="secondary" onClick={() => setOpen(false)}>
-                Close
-              </button>
-            </div>
-
-            <div className="bookerShell">
-              <CalProvider
-                clientId={config.clientId}
-                options={{
-                  apiUrl: config.apiUrl,
-                }}>
-                <Booker
-                  username={config.username}
-                  eventSlug={config.eventSlug}
-                  customClassNames={{
-                    atomsWrapper: "atomsWrapper",
-                    bookerContainer: "BookerContainer",
-                  }}
-                />
-              </CalProvider>
-            </div>
-          </div>
-        </div>
+        <CalendarModal config={config} onClose={() => setOpen(false)} />
       ) : null}
     </div>
   );
