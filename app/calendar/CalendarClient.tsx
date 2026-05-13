@@ -3,12 +3,7 @@
 import { useState } from "react";
 import { Booker, CalProvider } from "@calcom/atoms";
 
-export type CalendarConfig = {
-  clientId: string;
-  apiUrl: string;
-  username: string;
-  eventSlug: string;
-};
+import type { CalendarConfig } from "../actions";
 
 type CalendarClientProps = {
   config: CalendarConfig;
