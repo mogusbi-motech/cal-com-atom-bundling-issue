@@ -8,8 +8,6 @@ export type CalendarConfig = {
   apiUrl: string;
   username: string;
   eventSlug: string;
-  accessToken?: string;
-  refreshUrl?: string;
 };
 
 type CalendarClientProps = {
@@ -48,10 +46,8 @@ export function CalendarClient({ config }: CalendarClientProps) {
             <div className="bookerShell">
               <CalProvider
                 clientId={config.clientId}
-                accessToken={config.accessToken}
                 options={{
                   apiUrl: config.apiUrl,
-                  refreshUrl: config.refreshUrl,
                 }}>
                 <Booker
                   username={config.username}

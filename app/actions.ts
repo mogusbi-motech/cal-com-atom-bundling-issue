@@ -7,8 +7,6 @@ const fieldNames = [
   "apiUrl",
   "username",
   "eventSlug",
-  "accessToken",
-  "refreshUrl",
 ] as const;
 
 export async function loadCalendar(formData: FormData) {
