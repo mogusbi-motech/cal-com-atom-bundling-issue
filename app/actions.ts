@@ -1,6 +1,16 @@
 "use server";
 
-import { redirect } from "next/navigation";
+export type CalendarConfig = {
+  clientId: string;
+  apiUrl: string;
+  username: string;
+  eventSlug: string;
+};
+
+export type CalendarFormState = {
+  config: CalendarConfig | null;
+  errors: string[];
+};
 
 const fieldNames = [
   "clientId",
@@ -9,16 +19,41 @@ const fieldNames = [
   "eventSlug",
 ] as const;
 
-export async function loadCalendar(formData: FormData) {
-  const params = new URLSearchParams();
+const initialState: CalendarFormState = {
+  config: null,
+  errors: [],
+};
 
-  for (const fieldName of fieldNames) {
-    const value = formData.get(fieldName);
+export const emptyCalendarFormState = initialState;
 
-    if (typeof value === "string" && value.trim()) {
-      params.set(fieldName, value.trim());
-    }
+const getFieldValue = (formData: FormData, fieldName: string) => {
+  const value = formData.get(fieldName);
+
+  return typeof value === "string" ? value.trim() : "";
+};
+
+export async function loadCalendar(
+  _previousState: CalendarFormState,
+  formData: FormData
+): Promise<CalendarFormState> {
+  const config = {
+    clientId: getFieldValue(formData, "clientId"),
+    apiUrl: getFieldValue(formData, "apiUrl"),
+    username: getFieldValue(formData, "username"),
+    eventSlug: getFieldValue(formData, "eventSlug"),
+  };
+
+  const missingFields = fieldNames.filter((fieldName) => !config[fieldName]);
+
+  if (missingFields.length > 0) {
+    return {
+      config: null,
+      errors: missingFields.map((fieldName) => `${fieldName} is required`),
+    };
   }
 
-  redirect(`/calendar?${params.toString()}`);
+  return {
+    config,
+    errors: [],
+  };
 }
