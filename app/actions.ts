@@ -19,13 +19,6 @@ const fieldNames = [
   "eventSlug",
 ] as const;
 
-const initialState: CalendarFormState = {
-  config: null,
-  errors: [],
-};
-
-export const emptyCalendarFormState = initialState;
-
 const getFieldValue = (formData: FormData, fieldName: string) => {
   const value = formData.get(fieldName);
 

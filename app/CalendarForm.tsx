@@ -2,8 +2,13 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 
-import { emptyCalendarFormState, loadCalendar } from "./actions";
+import { loadCalendar, type CalendarFormState } from "./actions";
 import { CalendarClient } from "./calendar/CalendarClient";
+
+const emptyCalendarFormState: CalendarFormState = {
+  config: null,
+  errors: [],
+};
 
 const SubmitButton = () => {
   const { pending } = useFormStatus();
@@ -41,7 +46,7 @@ export function CalendarForm() {
           <input name="eventSlug" required />
         </label>
 
-        {state.errors.length > 0 ? (
+        {state.errors?.length > 0 ? (
           <ul>
             {state.errors.map((error) => (
               <li key={error}>{error}</li>
