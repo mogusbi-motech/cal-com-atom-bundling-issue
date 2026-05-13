@@ -80,6 +80,35 @@ Failure signature:
 Cannot read properties of undefined (reading 'guess')
 ```
 
+## Likely Issue
+
+The package appears to be exposing modules through its top-level client import that are not safe to evaluate eagerly in this consuming app.
+
+In `2.11.0`, importing `CalProvider` and `Booker` from `@calcom/atoms` also loads package code that:
+
+- imports payment modules, which requires Stripe packages even when payments are not used by the repro;
+- evaluates timezone constants at module scope before the `dayjs` timezone plugin is available;
+- has exposed other runtime-sensitive internals in earlier `2.x` versions, such as router/search-param access and the `react-use/lib/usePrevious` deep import.
+
+The expected behavior is that importing and rendering the Booker atom should only require the runtime dependencies and browser state needed for that atom path, or should guard optional/module-scope code so it does not crash the consumer before the Booker can render.
+
+## Issues Seen During The Incremental Upgrade
+
+This repro was created after an incremental upgrade from `@calcom/atoms@2.6.0` to later `2.x` versions.
+
+The upgrade did not fail in one place. Different `2.x` versions exposed different runtime or bundling problems in the same consuming app shape:
+
+| Version range | Observation |
+| --- | --- |
+| `2.6.0` | Works in the same Next.js App Router repro. The package entry is `dist/cal-atoms.js`; it does not include `dist/vendor/timezone-constants.js`, does not expose the `react-use/lib/usePrevious` deep import in the consumed output, and does not pull in the Stripe payment modules from the top-level import used by this repro. |
+| `2.7.0` to `2.8.2` | Package output changes substantially compared with `2.6.0`. These versions exposed a router/search-params runtime issue in the Booker path, with a failure like `Cannot read properties of null (reading 'get')`. |
+| `2.8.3` to `2.8.9` | The emitted package exposes a `react-use/lib/usePrevious` deep import, which caused `TypeError: react_use_lib_usePrevious__WEBPACK_IMPORTED_MODULE_3__ is not a function` in the consuming Next.js app. |
+| `2.9.0` to `2.11.0` | The package switches to a split ESM output rooted at `dist/index.js` and includes many more emitted modules, including `dist/vendor/timezone-constants.js`; this is where the current `dayjs.tz.guess()` failure appears. |
+
+The `timezone-constants.js` output is present from `2.9.0` onward and was observed to be unchanged through `2.11.0`.
+
+The important distinction is that this repro is not relying on server-side rendering of Atoms. The Atoms modal is dynamically imported with `ssr: false`, so the remaining `timezone-constants.js` crash happens after moving the Atoms import into a client-only boundary.
+
 ## Additional Package Issue Found First
 
 Before reaching the timezone failure on `2.11.0`, Next.js also reports missing peer dependencies from the Atoms package:
@@ -90,6 +119,8 @@ Module not found: Can't resolve '@stripe/react-stripe-js'
 
 Installing the Stripe peer dependencies resolves that module-resolution error, but the timezone runtime error remains.
 
+This appears even though the repro only renders `CalProvider` and `Booker`, because `@calcom/atoms@2.11.0` imports through `dist/index.js`, which also pulls in event-type payment modules.
+
 ## Verification Commands
 
 Current failing branch:
@@ -97,7 +128,6 @@ Current failing branch:
 ```bash
 git checkout main
 pnpm install
-pnpm typecheck
 pnpm dev
 ```
 
@@ -106,8 +136,5 @@ Working comparison branch:
 ```bash
 git checkout working-2.6.0
 pnpm install
-pnpm typecheck
 pnpm dev
 ```
-
-`pnpm typecheck` passes on both branches.
